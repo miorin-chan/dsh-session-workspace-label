@@ -1,0 +1,5 @@
+# Activates the bundle. The Host half is inert; the Client half ships through
+# package.json `dsh.client` and carries Session workspace subtitle.
+- insert:
+    - id: dsh-session-workspace-label
+      name: '@miorin/dsh-session-workspace-label'

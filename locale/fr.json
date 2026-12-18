@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Espace de travail sous le titre de la session",
+    "description": "Regroupez les sessions dans une seule liste dans la barre latérale pour afficher l’espace de travail et l’heure sous chaque titre. Survolez la session pour lire le nom complet. Désactivez le plugin pour revenir à une ligne."
+  }
+}
