@@ -1,0 +1,7 @@
+# Changelog
+
+## 0.1.0 — 2026-12-19
+
+- Show each session's workspace name and timestamp beneath its title in the flat sidebar list view,
+  with full workspace name tooltips on hover.
+- Target DSH `>=0.3.0-alpha.1 <0.3.1-0` with localized metadata in eight languages.

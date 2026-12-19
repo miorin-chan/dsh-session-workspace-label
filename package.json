@@ -1,7 +1,6 @@
 {
   "name": "@miorin/dsh-session-workspace-label",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "description": "Show the workspace and time below each session title in the flat sidebar list.",
   "type": "module",
@@ -30,7 +29,8 @@
     "AGENTS.local.md",
     "docs/README.md",
     "README.zh.md",
-    "DESIGN.md"
+    "DESIGN.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "dsh": ">=0.3.0-alpha.1 <0.3.1-0"
@@ -75,5 +75,17 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "5.7.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miorin-chan/dsh-session-workspace-label.git"
+  },
+  "homepage": "https://github.com/miorin-chan/dsh-session-workspace-label#readme",
+  "bugs": {
+    "url": "https://github.com/miorin-chan/dsh-session-workspace-label/issues"
   }
 }
