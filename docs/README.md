@@ -14,10 +14,13 @@
 「常驻会话」为普通平铺行调用 `dsh-session-workspace-label.flat-workspace`，
 传入 `sessionId` 和 `surface`（`trailing` 或 `hover`）。
 两条路径共享组件和样式。`shell.overlay` 挂载一份样式表，只有含副标题的行采用双行网格。
+双行网格中标题占满第一行，第二行左侧保留工作区；悬停、键盘聚焦或打开菜单时，
+操作按钮出现在第二行右侧并隐藏时间与其余尾部标记。
 停用成员时工厂、插槽和样式随插件卸载。
 
 ## 升级核对
 
 运行 `npm test` 和 `npm run check` 验证组件、注册与卸载。
-升级 DSH 时核对 `createWorkspaceViewStore` 的持久化键和 `SessionNodeItem` 中状态、标题、时间容器、操作栏的顺序。
+升级 DSH 时核对 `createWorkspaceViewStore` 的持久化键、`SessionNodeItem` 中状态、标题、时间容器、
+操作栏的顺序，以及 `[data-slot]` / `[data-slot-item]` 内联包装和菜单打开标记（`_menuOpen` / `aria-expanded`）。
 在侧栏分别启停副标题、会话列表视图和常驻会话，核对长标题、时间、悬停操作与全名，再切回分组并检查搜索和常驻区。

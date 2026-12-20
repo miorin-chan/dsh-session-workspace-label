@@ -145,13 +145,22 @@ test('long workspace names stay intact in both browsers, including the hover car
   }
 })
 
-test('only rows with a subtitle keep actions beside the title and time below', t => {
+test('only rows with a subtitle keep the title full-width and swap trailing details for actions on the second line', t => {
   const { components } = mount(t)
   const style = renderToStaticMarkup(createElement(components.get(overlay)))
   assert.match(style, /\[role="treeitem"\]:has\(> span:nth-child\(3\) \[data-dsh-session-workspace="subtitle"\]\)/)
   assert.match(style, /height: 46px;/)
   assert.match(style, /grid-template-columns: 16px minmax\(0, 1fr\) auto;/)
-  assert.match(style, /display: flex;\s*grid-area: 2 \/ 2 \/ 3 \/ -1;/)
-  assert.match(style, /\+ span \{\s*grid-area: 1 \/ 3;/)
-  assert.doesNotMatch(style, /display: none|:hover/)
+  assert.match(style, /grid-template-rows: 20px 20px;/)
+  assert.match(style, /> :nth-child\(2\) \{\s*grid-column: 2 \/ -1;\s*margin-inline-end: 0;/)
+  assert.match(style, /> span:nth-child\(3\) \{\s*display: flex;\s*grid-area: 2 \/ 2;/)
+  assert.doesNotMatch(style, /2 \/ 2 \/ 3 \/ -1|grid-area: 1 \/ 3/)
+  assert.match(style, /\+ span \{\s*grid-area: 2 \/ 3;\s*margin-inline-start: 12px;/)
+  assert.match(style, /@media \(hover: hover\)/)
+  for (const state of [':hover', '.menuOpen', '[class*="_menuOpen"]', '[aria-expanded="true"]', 'html[data-input-modality="keyboard"]', ':focus-within']) {
+    assert.ok(style.includes(state), `missing active state selector: ${state}`)
+  }
+  assert.ok(style.includes('> span:nth-child(3) > :not(:has([data-dsh-session-workspace="subtitle"]), [data-dsh-session-workspace="subtitle"])'))
+  assert.ok(style.includes('> span:nth-child(3) > [data-slot] > [data-slot-item] > :not([data-dsh-session-workspace="subtitle"])'))
+  assert.match(style, /display: none;/)
 })

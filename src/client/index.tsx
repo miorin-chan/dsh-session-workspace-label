@@ -29,6 +29,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
 const SUBTITLE = '[data-dsh-session-workspace="subtitle"]'
 const DETAILS = 'span:nth-child(3)'
 const ROW = `[role="treeitem"]:has(> ${DETAILS} ${SUBTITLE})`
+const ACTIVE_ROW = `:is(${ROW}:hover, ${ROW}.menuOpen, ${ROW}[class*="_menuOpen"], ${ROW}:has(> ${DETAILS} + span [aria-expanded="true"]), html[data-input-modality="keyboard"] ${ROW}:focus-within)`
 const WORKSPACE_ROW_STYLE = `
   ${ROW} {
     display: grid;
@@ -38,18 +39,25 @@ const WORKSPACE_ROW_STYLE = `
     height: 46px;
   }
   ${ROW} > :nth-child(2) {
+    grid-column: 2 / -1;
     margin-inline-end: 0;
   }
-  /* Keep the resting strip visible on hover, keyboard focus and open menus. */
+  /* Keep the workspace subtitle visible on hover, keyboard focus and open menus. */
   ${ROW} > ${DETAILS} {
     display: flex;
-    grid-area: 2 / 2 / 3 / -1;
+    grid-area: 2 / 2;
     margin-inline-start: var(--dsh-sidebar-label-gap);
     min-inline-size: 0;
   }
   ${ROW} > ${DETAILS} + span {
-    grid-area: 1 / 3;
+    grid-area: 2 / 3;
     margin-inline-start: 12px;
+  }
+  @media (hover: hover) {
+    ${ACTIVE_ROW} > ${DETAILS} > :not(:has(${SUBTITLE}), ${SUBTITLE}),
+    ${ACTIVE_ROW} > ${DETAILS} > [data-slot] > [data-slot-item] > :not(${SUBTITLE}) {
+      display: none;
+    }
   }
 `
 // Match the secondary text of the native search results (Rows.module.css, searchResultMeta).

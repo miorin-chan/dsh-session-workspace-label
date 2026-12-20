@@ -6,7 +6,7 @@ In **Plugins → List Modular Improvement Plan**, turn on **Session workspace su
 In the sidebar, choose **View options → Group by → In one list**.
 
 The second line shows the workspace on the left and the time or pending status on the right.
-Hover to see actions beside the title and the full workspace name in the hover card.
+Hover to replace the time on the second line with actions and see the full workspace name in the hover card.
 New sessions show the subtitle after the first message.
 Sessions without a workspace show **Ungrouped**.
 
