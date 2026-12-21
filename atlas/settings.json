@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "owner": "@miorin/dsh-session-workspace-label",
+  "items": [
+    {
+      "id": "enabled",
+      "control": "switch",
+      "title": {
+        "de": "Arbeitsbereich als Sitzungsuntertitel",
+        "en": "Session workspace subtitle",
+        "es": "Espacio de trabajo bajo el título de la sesión",
+        "fr": "Espace de travail sous le titre de la session",
+        "ja": "セッションのワークスペース名",
+        "pt": "Espaço de trabalho sob o título da sessão",
+        "ru": "Рабочая область под заголовком сеанса",
+        "zh": "会话工作区副标题"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": { "enabled": true }
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": { "enabled": false }
+        }
+      ]
+    }
+  ]
+}
