@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-22
+
+- Move session row hover actions onto the workspace subtitle line and expose the native switch to Atlas.
+- Shorten the plugin detail page and refresh bilingual screenshots and localized copy.
+
 ## 0.1.0 — 2026-12-19
 
 - Show each session's workspace name and timestamp beneath its title in the flat sidebar list view,
