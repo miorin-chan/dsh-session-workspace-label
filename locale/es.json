@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Espacio de trabajo bajo el título de la sesión",
-    "description": "Agrupa las sesiones en una sola lista en la barra lateral para ver el espacio de trabajo y la hora bajo cada título. Pasa el cursor para ver el nombre completo. Al desactivar el complemento, cada sesión vuelve a ocupar una línea."
+    "description": "Muestra el espacio de trabajo y la hora bajo cada título cuando la barra lateral agrupa las sesiones en una sola lista."
   }
 }

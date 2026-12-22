@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Espaço de trabalho sob o título da sessão",
-    "description": "Agrupe as sessões em uma única lista na barra lateral para ver o espaço de trabalho e a hora sob cada título. Passe o cursor para ver o nome completo. Desative o plugin para voltar a uma linha."
+    "description": "Mostra o espaço de trabalho e a hora abaixo de cada título quando a barra lateral agrupa as sessões em uma única lista."
   }
 }

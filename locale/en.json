@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Session workspace subtitle",
-    "description": "Choose View options → Group by → In one list to see the workspace and time below each session title. Hover for the full workspace name. Turn off to return to one line."
+    "description": "Shows the workspace and time below each session title when the sidebar groups sessions in one list.",
+    "detail": "docs/DETAIL.md"
   }
 }
