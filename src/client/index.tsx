@@ -30,33 +30,43 @@ const SUBTITLE = '[data-dsh-session-workspace="subtitle"]'
 const DETAILS = 'span:nth-child(3)'
 const ROW = `[role="treeitem"]:has(> ${DETAILS} ${SUBTITLE})`
 const ACTIVE_ROW = `:is(${ROW}:hover, ${ROW}.menuOpen, ${ROW}[class*="_menuOpen"], ${ROW}:has(> ${DETAILS} + span [aria-expanded="true"]), html[data-input-modality="keyboard"] ${ROW}:focus-within)`
+// A `:has()` left of a combinator makes any change under it restyle every element the rule could reach.
+// Keep it on the row itself, which passes its state down as inherited properties. The repeated attribute
+// restores the priority that `:has()` gave these rules over the native hover styles.
+const CELLS = '[role="treeitem"][role][role][role]'
 const WORKSPACE_ROW_STYLE = `
   ${ROW} {
+    --dsh-session-workspace-row: 1;
     display: grid;
     grid-template-columns: 16px minmax(0, 1fr) auto;
     grid-template-rows: 20px 20px;
     align-content: center;
     height: 46px;
   }
-  ${ROW} > :nth-child(2) {
-    grid-column: 2 / -1;
-    margin-inline-end: 0;
-  }
-  /* Keep the workspace subtitle visible on hover, keyboard focus and open menus. */
-  ${ROW} > ${DETAILS} {
-    display: flex;
-    grid-area: 2 / 2;
-    margin-inline-start: var(--dsh-sidebar-label-gap);
-    min-inline-size: 0;
-  }
-  ${ROW} > ${DETAILS} + span {
-    grid-area: 2 / 3;
-    margin-inline-start: 12px;
+  @container style(--dsh-session-workspace-row: 1) {
+    ${CELLS} > :nth-child(2) {
+      grid-column: 2 / -1;
+      margin-inline-end: 0;
+    }
+    /* Keep the workspace subtitle visible on hover, keyboard focus and open menus. */
+    ${CELLS} > ${DETAILS} {
+      display: flex;
+      grid-area: 2 / 2;
+      margin-inline-start: var(--dsh-sidebar-label-gap);
+      min-inline-size: 0;
+    }
+    ${CELLS} > ${DETAILS} + span {
+      grid-area: 2 / 3;
+      margin-inline-start: 12px;
+    }
   }
   @media (hover: hover) {
-    ${ACTIVE_ROW} > ${DETAILS} > :not(:has(${SUBTITLE}), ${SUBTITLE}),
-    ${ACTIVE_ROW} > ${DETAILS} > [data-slot] > [data-slot-item] > :not(${SUBTITLE}) {
-      display: none;
+    ${ACTIVE_ROW} { --dsh-session-workspace-active: 1; }
+    @container style(--dsh-session-workspace-active: 1) {
+      ${CELLS} > ${DETAILS} > :not(:has(${SUBTITLE}), ${SUBTITLE}),
+      ${CELLS} > ${DETAILS} > [data-slot] > [data-slot-item] > :not(${SUBTITLE}) {
+        display: none;
+      }
     }
   }
 `
