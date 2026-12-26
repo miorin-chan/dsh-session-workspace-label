@@ -1,17 +1,11 @@
 import assert from 'node:assert/strict'
-import { createRequire } from 'node:module'
 import { test } from 'node:test'
+import { createTestContext, loadClientBundle } from '@miorin/dsh-plugin-test-kit'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-let registration
-globalThis.window = { __ModuleLoader__: { load(entry) { registration = entry } } }
-await import('../client.js')
-delete globalThis.window
-const require = createRequire(import.meta.url)
-const plugin = registration.factory(id => {
-  assert.equal(id, 'react/jsx-runtime')
-  return require(id)
+const { plugin } = loadClientBundle(new URL('../client.js', import.meta.url), {
+  expectedId: '@miorin/dsh-session-workspace-label',
 })
 
 const overlay = 'shell.overlay'
@@ -20,75 +14,63 @@ const hover = 'sidebar.session.row.hover'
 const factory = 'dsh-session-workspace-label.flat-workspace'
 
 function mount(t, persist = 'dsh.workspace.view.v5') {
-  assert.equal(registration.id, '@miorin/dsh-session-workspace-label')
   assert.deepEqual(plugin.inject, ['slots'])
 
-  const cleanups = []
-  const active = new Map()
-  const components = new Map()
   const store = { spec: { persist }, create() { assert.fail('the renderer owns store creation') } }
   const injectedSlots = []
-  const ctx = {
-    slots: {
-      entries(name) {
-        assert.equal(name, 'sidebar.workspaces')
-        return [{}, { store, children: { [trailing]: { kind: 'list' }, [hover]: { kind: 'list' } } }]
-      },
-      registerFactory(options, component) {
-        cleanups.push(this.register(options, component))
-      },
-      inject(name, setup) {
-        injectedSlots.push(name)
-        cleanups.push(setup())
-      },
-      register(options, component) {
-        assert.equal(typeof component, 'function')
-        assert.equal(active.has(options.name), false)
-        active.set(options.name, options)
-        components.set(options.name, component)
-        return () => {
-          components.delete(options.name)
-          active.delete(options.name)
-        }
-      },
-    },
+  const ctx = createTestContext()
+  const baseInject = ctx.slots.inject.bind(ctx.slots)
+  const baseRegister = ctx.slots.register.bind(ctx.slots)
+  ctx.slots.entries = name => {
+    assert.equal(name, 'sidebar.workspaces')
+    return [{}, { store, children: { [trailing]: { kind: 'list' }, [hover]: { kind: 'list' } } }]
+  }
+  ctx.slots.registerFactory = (options, component) => ctx.slots.register(options, component)
+  ctx.slots.inject = (name, setup) => {
+    injectedSlots.push(name)
+    return baseInject(name, setup)
+  }
+  ctx.slots.register = (options, component) => {
+    assert.equal(typeof component, 'function')
+    assert.equal(ctx.slots.has(options.name), false)
+    return baseRegister(options, component)
   }
 
   function dispose() {
-    for (const cleanup of cleanups.splice(0).reverse()) cleanup()
+    ctx.disposeSync()
+    ctx.assertClean()
   }
   t.after(dispose)
   plugin.apply(ctx)
-  return { active, components, injectedSlots, store, dispose }
+  return { slots: ctx.slots, injectedSlots, store, dispose }
 }
 
 test('one member owns the row styles, both slots and the optional factory for their entire lifetime', t => {
-  const { active, components, injectedSlots, store, dispose } = mount(t)
+  const { slots, injectedSlots, store, dispose } = mount(t)
   assert.deepEqual(injectedSlots, [overlay, trailing, hover])
-  assert.equal(active.get(overlay).id, 'dsh-session-workspace-label')
-  assert.deepEqual(active.get(factory), { name: factory, scope: 'root', inline: true, locale: 'workspace' })
+  assert.equal(slots.get(overlay).options.id, 'dsh-session-workspace-label')
+  assert.deepEqual(slots.get(factory).options, { name: factory, scope: 'root', inline: true, locale: 'workspace' })
   for (const name of [trailing, hover]) {
-    assert.equal(active.get(name).store, store)
-    assert.equal(active.get(name).id, factory)
-    assert.equal(active.get(name).locale, 'workspace')
+    assert.equal(slots.get(name).options.store, store)
+    assert.equal(slots.get(name).options.id, factory)
+    assert.equal(slots.get(name).options.locale, 'workspace')
   }
   dispose()
-  assert.equal(active.size, 0)
-  assert.equal(components.size, 0)
+  assert.equal(slots.size, 0)
 })
 
 test('unrecognized native stores leave the rows alone while the optional factory stays available', t => {
-  const { active } = mount(t, 'other.view')
-  assert.ok(active.has(factory))
-  assert.ok(!active.has(trailing) && !active.has(hover))
+  const { slots } = mount(t, 'other.view')
+  assert.ok(slots.has(factory))
+  assert.ok(!slots.has(trailing) && !slots.has(hover))
 })
 
 test('flat rows show their own workspace and follow membership, name, locale and grouping changes', t => {
-  const { components } = mount(t)
+  const { slots } = mount(t)
   const labels = { 'workspace.defaultName': '默认工作区', 'group.ungrouped': '未分组', 'field.workspaceName': '工作区名称' }
   let scans = 0
   let snapshot = { phase: 'pending', items: [] }
-  const render = (slot, sessionId, groupBy = 'flat', surface = 'trailing') => renderToStaticMarkup(createElement(components.get(slot), {
+  const render = (slot, sessionId, groupBy = 'flat', surface = 'trailing') => renderToStaticMarkup(createElement(slots.require(slot).component, {
     sessionId, surface, t: key => labels[key], useStore: select => select({ groupBy }), useWorkspaces: select => select(snapshot),
   }))
   assert.equal(render(trailing, 'one'), '')
@@ -127,7 +109,7 @@ test('flat rows show their own workspace and follow membership, name, locale and
 })
 
 test('long workspace names stay intact in both browsers, including the hover card', t => {
-  const { components } = mount(t)
+  const { slots } = mount(t)
   const title = '研究计划 · ' + 'section-'.repeat(40) + '尾部标记'
   const items = [{ title, sessionIds: ['long'] }]
   const props = {
@@ -137,8 +119,8 @@ test('long workspace names stay intact in both browsers, including the hover car
     useWorkspaces: select => select({ phase: 'ready', items }),
   }
   for (const [slot, surface] of [[trailing, 'trailing'], [hover, 'hover']]) {
-    const native = renderToStaticMarkup(createElement(components.get(slot), props))
-    const watched = renderToStaticMarkup(createElement(components.get(factory), { ...props, surface }))
+    const native = renderToStaticMarkup(createElement(slots.require(slot).component, props))
+    const watched = renderToStaticMarkup(createElement(slots.require(factory).component, { ...props, surface }))
     assert.equal(watched, native)
     assert.ok(native.includes(`<bdi>${title}</bdi>`))
     assert.match(native, surface === 'hover' ? /overflow-wrap:anywhere/ : /text-overflow:ellipsis/)
@@ -146,8 +128,8 @@ test('long workspace names stay intact in both browsers, including the hover car
 })
 
 test('only rows with a subtitle keep the title full-width and swap trailing details for actions on the second line', t => {
-  const { components } = mount(t)
-  const style = renderToStaticMarkup(createElement(components.get(overlay)))
+  const { slots } = mount(t)
+  const style = renderToStaticMarkup(createElement(slots.require(overlay).component))
   assert.match(style, /\[role="treeitem"\]:has\(> span:nth-child\(3\) \[data-dsh-session-workspace="subtitle"\]\)/)
   assert.match(style, /height: 46px;/)
   assert.match(style, /grid-template-columns: 16px minmax\(0, 1fr\) auto;/)
