@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createTestContext, loadClientBundle } from '@miorin/dsh-plugin-test-kit'
-import { createElement } from 'react'
+import { createTestContext, installDomEnvironment, loadClientBundle } from '@miorin/dsh-plugin-test-kit'
+import { act, createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 const { plugin } = loadClientBundle(new URL('../client.js', import.meta.url), {
@@ -127,10 +127,32 @@ test('long workspace names stay intact in both browsers, including the hover car
   }
 })
 
+test('a subtitle claims its row for the two-line layout only while it sits in the resting strip', async t => {
+  const dom = installDomEnvironment({ fromUrl: import.meta.url })
+  t.after(() => dom.restore())
+  const { createRoot } = await import('react-dom/client')
+  const { slots } = mount(t)
+  const root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')))
+  const row = (groupBy, place) => createElement('div', { role: 'treeitem' }, ['status', 'title', 'strip', 'actions'].map(part =>
+    createElement('span', { key: part }, part === place && createElement(slots.require(trailing).component, {
+      sessionId: 'one', t: key => key, useStore: select => select({ groupBy }),
+      useWorkspaces: select => select({ phase: 'ready', items: [{ title: 'Design', sessionIds: ['one'] }] }),
+    }))))
+  const claimed = async (groupBy, place) => {
+    await act(async () => root.render(createElement('div', null, createElement(slots.require(overlay).component), row(groupBy, place))))
+    const [layout] = dom.document.querySelector('style').sheet.cssRules
+    return dom.document.querySelectorAll(layout.selectorText).length
+  }
+  assert.equal(await claimed('flat', 'strip'), 1)
+  assert.equal(await claimed('workspace', 'strip'), 0)
+  assert.equal(await claimed('flat', 'title'), 0)
+  assert.equal(await claimed('flat', 'strip'), 1)
+  await act(async () => root.unmount())
+})
+
 test('only rows with a subtitle keep the title full-width and swap trailing details for actions on the second line', t => {
   const { slots } = mount(t)
   const style = renderToStaticMarkup(createElement(slots.require(overlay).component))
-  assert.match(style, /\[role="treeitem"\]:has\(> span:nth-child\(3\) \[data-dsh-session-workspace="subtitle"\]\)/)
   assert.match(style, /height: 46px;/)
   assert.match(style, /grid-template-columns: 16px minmax\(0, 1fr\) auto;/)
   assert.match(style, /grid-template-rows: 20px 20px;/)
