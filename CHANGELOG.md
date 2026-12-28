@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — 2026-12-28
+
+- Moving a session in the flat list no longer makes the browser recalculate subtitle styles for every row.
+
 ## 0.1.2 — 2026-12-26
 
 - Support the DSH 0.4.0 release line.
