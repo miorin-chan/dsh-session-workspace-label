@@ -25,7 +25,6 @@ function mount(t, persist = 'dsh.workspace.view.v5') {
     assert.equal(name, 'sidebar.workspaces')
     return [{}, { store, children: { [trailing]: { kind: 'list' }, [hover]: { kind: 'list' } } }]
   }
-  ctx.slots.registerFactory = (options, component) => ctx.slots.register(options, component)
   ctx.slots.inject = (name, setup) => {
     injectedSlots.push(name)
     return baseInject(name, setup)
@@ -49,7 +48,7 @@ test('one member owns the row styles, both slots and the optional factory for th
   const { slots, injectedSlots, store, dispose } = mount(t)
   assert.deepEqual(injectedSlots, [overlay, trailing, hover])
   assert.equal(slots.get(overlay).options.id, 'dsh-session-workspace-label')
-  assert.deepEqual(slots.get(factory).options, { name: factory, scope: 'root', inline: true, locale: 'workspace' })
+  assert.deepEqual(slots.factory(factory)?.options, { name: factory, scope: 'root', inline: true, locale: 'workspace' })
   for (const name of [trailing, hover]) {
     assert.equal(slots.get(name).options.store, store)
     assert.equal(slots.get(name).options.id, factory)
@@ -57,11 +56,12 @@ test('one member owns the row styles, both slots and the optional factory for th
   }
   dispose()
   assert.equal(slots.size, 0)
+  assert.equal(slots.factorySize, 0)
 })
 
 test('unrecognized native stores leave the rows alone while the optional factory stays available', t => {
   const { slots } = mount(t, 'other.view')
-  assert.ok(slots.has(factory))
+  assert.ok(slots.factory(factory))
   assert.ok(!slots.has(trailing) && !slots.has(hover))
 })
 
@@ -70,9 +70,10 @@ test('flat rows show their own workspace and follow membership, name, locale and
   const labels = { 'workspace.defaultName': '默认工作区', 'group.ungrouped': '未分组', 'field.workspaceName': '工作区名称' }
   let scans = 0
   let snapshot = { phase: 'pending', items: [] }
-  const render = (slot, sessionId, groupBy = 'flat', surface = 'trailing') => renderToStaticMarkup(createElement(slots.require(slot).component, {
-    sessionId, surface, t: key => labels[key], useStore: select => select({ groupBy }), useWorkspaces: select => select(snapshot),
-  }))
+  const render = (slot, sessionId, groupBy = 'flat', surface = 'trailing') => renderToStaticMarkup(createElement(
+    (slot === factory ? slots.factory(slot) : slots.require(slot)).component,
+    { sessionId, surface, t: key => labels[key], useStore: select => select({ groupBy }), useWorkspaces: select => select(snapshot) },
+  ))
   assert.equal(render(trailing, 'one'), '')
   snapshot = { phase: 'ready', items: [
     { title: 'default-workspace', get sessionIds() { scans++; return ['one'] } },
@@ -120,7 +121,7 @@ test('long workspace names stay intact in both browsers, including the hover car
   }
   for (const [slot, surface] of [[trailing, 'trailing'], [hover, 'hover']]) {
     const native = renderToStaticMarkup(createElement(slots.require(slot).component, props))
-    const watched = renderToStaticMarkup(createElement(slots.require(factory).component, { ...props, surface }))
+    const watched = renderToStaticMarkup(createElement(slots.factory(factory).component, { ...props, surface }))
     assert.equal(watched, native)
     assert.ok(native.includes(`<bdi>${title}</bdi>`))
     assert.match(native, surface === 'hover' ? /overflow-wrap:anywhere/ : /text-overflow:ellipsis/)
