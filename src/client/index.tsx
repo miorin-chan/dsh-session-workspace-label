@@ -104,9 +104,10 @@ function createLookup() {
   }
 }
 
-export const inject = ['slots']
+export const inject = ['slots'] satisfies (keyof Context)[]
+type PluginContext = Pick<Context, (typeof inject)[number]>
 
-export function apply(ctx: Context) {
+export function apply(ctx: PluginContext) {
   const { slots } = ctx
   const lookup = createLookup()
   function WorkspaceLabel({ sessionId, surface, useWorkspaces, t }: LabelProps) {
