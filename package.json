@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-session-workspace-label",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "license": "MIT",
   "description": "Show the workspace and time below each session title in the flat sidebar list.",
   "type": "module",
