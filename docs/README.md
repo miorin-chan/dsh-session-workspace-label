@@ -23,7 +23,7 @@
 
 ## 升级核对
 
-运行 `npm test` 和 `npm run check` 验证组件、注册与卸载。
+运行 `pnpm test` 和 `pnpm run check` 验证组件、注册与卸载。
 升级 DSH 时核对 `createWorkspaceViewStore` 的持久化键、`SessionNodeItem` 中状态、标题、时间容器、
 操作栏的顺序，以及 `[data-slot]` / `[data-slot-item]` 内联包装和菜单打开标记（`_menuOpen` / `aria-expanded`）。
 在侧栏分别启停副标题、会话列表视图和常驻会话，核对长标题、时间、悬停操作与全名，再切回分组并检查搜索和常驻区。
